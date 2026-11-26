@@ -2,16 +2,28 @@
 @use "mixins";
 
 .gallery {
-  @include mixins.container;
-  @include mixins.grid(600px, 24px);
+  $verticalPadding: clamp(1.25rem, 4.17vw, 4rem);
+  @include mixins.container($verticalPadding, $verticalPadding);
+  @include mixins.grid(min(100%, 25rem), 24px);
+  width: $pageContentWidth;
+  padding-inline: 0;
 
-  &__item {
-    border: none;
-    border-radius: $defaultBorderRadius;
+  &__item.card {
     @include mixins.selectable($secondary, 2px, $primaryLight);
+    display: grid;
+    grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+    min-height: clamp(21rem, 49vw, 39.3rem);
+    padding: clamp(1rem, 4vw, #{$defaultPadding});
+    text-align: left;
 
-    &::after {
-      border-radius: 0.8rem;
+    .card__title {
+      max-width: 23rem;
+    }
+
+    .card__image {
+      width: min(100%, 19.5rem);
+      justify-self: center;
+      padding-block: .75rem;
     }
   }
 }

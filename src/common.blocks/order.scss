@@ -4,7 +4,6 @@
 .order {
   @include mixins.flex(column);
   gap: 4rem;
-  margin-bottom: 4rem;
 
   &__field {
     @include mixins.flex(column);
@@ -14,5 +13,15 @@
   &__buttons {
     @include mixins.flex(row);
     gap: 1.5rem;
+  }
+}
+
+@media (max-width: 900px), (max-height: 950px) {
+  .order {
+    gap: 1rem;
+
+    &__field, &__buttons {
+      gap: 0.65rem;
+    }
   }
 }

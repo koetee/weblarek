@@ -1,6 +1,7 @@
 $primary: #060C14;
 $secondary: white;
 $background: #0F2137;
+$modalBackground: #0E2037;
 $primaryLight: #1E334F;
 $hover: #5F8CC7;
 $error: #F18B7E;
@@ -24,8 +25,8 @@ $headerHeight: 9rem;
 
 $maxPageWidth: 1320px;
 $defaultPadding: 2.4rem;
+$pageContentWidth: calc(100% - 2 * clamp(1rem, 4vw, #{$defaultPadding}));
 
 $defaultBorderRadius: 3rem;
-$defaultBorder: 2px solid $primaryLight;
 $hoverBorder: 2px solid white;
 $overlayBackground: rgba(0, 0, 0, 0.8);

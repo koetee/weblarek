@@ -4,12 +4,14 @@
 .modal {
   @include mixins.sublayer;
   // height: max-content;
+  --modal-pad-inline: 2.4rem;
+  --modal-pad-block: 4.8rem;
   display: none;
+  align-items: center;
   justify-content: center;
   background-color: $overlayBackground;
   z-index: 100;
-  padding-top: 5vh;
-  padding-bottom: 5vh;
+  padding: 5dvh var(--modal-pad-inline);
   box-sizing: border-box;
 
   &_active {
@@ -17,18 +19,18 @@
   }
 
   &__container {
-    @include mixins.container;
-    @include mixins.flex(column);
-    gap: $defaultPadding;
-    background-color: $background;
+    width: 100%;
+    max-width: $maxPageWidth;
+    padding: var(--modal-pad-block) var(--modal-pad-inline);
+    background-color: $modalBackground;
     // min-height: 90vmin;
     border-radius: 3rem;
     box-sizing: border-box;
     position: relative;
-  }
 
-  &__content {
-    flex-grow: 1;
+    &:has(.basket__list[hidden]) {
+      padding-bottom: var(--modal-pad-inline);
+    }
   }
 
   &__title {
@@ -40,15 +42,21 @@
   &__actions {
     @include mixins.flex(row);
     align-items: center;
-    gap: 2rem;
+    gap: $defaultPadding;
   }
 
   &__close {
+    @include mixins.link;
     position: absolute;
-    top: calc(#{$defaultPadding} / 2);
-    right: calc(#{$defaultPadding} / 2);
-    @include mixins.icon(2rem, 'close');
-    @include mixins.link(white, $hover);
+    top: var(--modal-pad-inline);
+    right: var(--modal-pad-inline);
+    width: 62px;
+    height: 62px;
+    background: url('../images/x-circle.svg') center / contain no-repeat;
+
+    &:hover {
+      opacity: 0.75;
+    }
   }
 
   &__footer {
@@ -65,6 +73,29 @@
 
     &_error {
       color: $error;
+    }
+  }
+}
+
+@media (max-width: 900px), (max-height: 950px) {
+  .modal {
+    --modal-pad-inline: clamp(1rem, 3vw, 2.4rem);
+    --modal-pad-block: clamp(2.4rem, 7dvh, 4rem);
+    padding-block: 2dvh;
+
+    &__close {
+      top: calc(var(--modal-pad-inline) / 2);
+      right: calc(var(--modal-pad-inline) / 2);
+      width: 2rem;
+      height: 2rem;
+    }
+
+    &__title {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+    }
+
+    &__actions {
+      gap: 0.75rem;
     }
   }
 }

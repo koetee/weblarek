@@ -1,4 +1,5 @@
 import type { TBuyerData, TBuyerErrors } from '../../types';
+import type { IEvents } from '../base/Events';
 
 const emptyBuyerData: TBuyerData = {
     payment: null,
@@ -10,6 +11,8 @@ const emptyBuyerData: TBuyerData = {
 export class Buyer {
     private data: TBuyerData = { ...emptyBuyerData };
 
+    constructor(private readonly events: IEvents) {}
+
     setData(fields: Partial<TBuyerData>): void {
         const {
             payment = this.data.payment,
@@ -18,6 +21,7 @@ export class Buyer {
             address = this.data.address,
         } = fields;
         this.data = { payment, email, phone, address };
+        this.events.emit('buyer:changed');
     }
 
     getData(): TBuyerData {
@@ -26,6 +30,7 @@ export class Buyer {
 
     clear(): void {
         this.data = { ...emptyBuyerData };
+        this.events.emit('buyer:changed');
     }
 
     validate(): TBuyerErrors {

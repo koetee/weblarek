@@ -6,17 +6,18 @@
   background-color: $primary;
 
   &__container {
-    @include mixins.container(45px,45px);
+    @include mixins.container(0, 0);
     @include mixins.flex(row);
+    width: $pageContentWidth;
+    height: 100%;
+    padding-inline: 0;
     align-items: center;
     justify-content: space-between;
   }
 
   &__logo {
     height: $headerElementsSize;
-  }
 
-  &__logo {
     &-image {
       display: block;
       height: 100%;
@@ -26,12 +27,11 @@
   &__basket {
     //@include mixins.icon($headerElementsSize, 'basket-2');
     @include mixins.link($primary, $hover);
-    background-image: url(../images/shopping_cart.svg);
-    height: 58px;
-    width: 58px;
-    border: none;
+    background: url(../images/shopping_cart.svg) left bottom no-repeat;
+    height: 63px;
+    width: 61px;
     position: relative;
-    cursor: pointer;
+    flex-shrink: 0;
 
     &-counter {
       position: absolute;
@@ -39,14 +39,14 @@
       justify-content: center;
       align-items: center;
       top: 0;
-      right: -0.2rem;
-      width: 0.8rem;
-      height: 0.8rem;
-      font-size: 0.5rem;
+      right: 0;
+      width: 1rem;
+      height: 1rem;
+      font-size: 0.6rem;
       background-color: $category1;
-      color: $background;
+      color: $primary;
       border-radius: 100%;
-      font-weight: 600;
+      font-weight: 500;
     }
   }
 }
