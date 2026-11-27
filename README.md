@@ -232,6 +232,7 @@ interface IOrderResult {
 
 - `getState(): TOrderRequestState` — возвращает состояние.
 - `setState(state: TOrderRequestState): void` — обновляет состояние и отправляет `order:changed`.
+- `complete(result: IOrderResult): void` — завершает запрос и отправляет `order:completed` с результатом.
 
 ## Слой коммуникации
 
@@ -261,16 +262,21 @@ interface IOrderResult {
 
 ### Класс `Card<T extends TCardData>`
 
-Общий класс карточек. `protected constructor(container: HTMLElement)` сохраняет `titleElement: HTMLElement`, `priceElement: HTMLElement`, `categoryElement: HTMLElement | null` и `imageElement: HTMLImageElement | null`.
-Сеттеры `title: string`, `price: number | null`, `category: string` и `image: string` заполняют соответствующие элементы карточки.
+Общий класс карточек. `protected constructor(container: HTMLElement)` сохраняет `titleElement: HTMLElement` и `priceElement: HTMLElement`.
+Сеттеры `title: string` и `price: number | null` выводят название и цену.
+
+### Класс `IllustratedCard<T extends TCatalogCardData>`
+
+Общий класс для карточек каталога и предпросмотра на основе `Card`. `protected constructor(container: HTMLElement)` сохраняет `categoryElement: HTMLElement` и `imageElement: HTMLImageElement`.
+Сеттер `category: string` задаёт текст и оформление категории. Сеттер `image: string` задаёт адрес изображения.
 
 ### Класс `CatalogCard`
 
-Карточка каталога на основе `Card`. `constructor(container: HTMLElement, onSelect: () => void)` вызывает обработчик выбора по клику на карточку.
+Карточка каталога на основе `IllustratedCard`. `constructor(container: HTMLElement, onSelect: () => void)` вызывает обработчик выбора по клику на карточку.
 
 ### Класс `PreviewCard`
 
-Подробная карточка на основе `Card`. `constructor(container: HTMLElement, onAction: () => void)` связывает кнопку с действием над выбранным товаром.
+Подробная карточка на основе `IllustratedCard`. `constructor(container: HTMLElement, onAction: () => void)` связывает кнопку с действием над выбранным товаром.
 Поля `descriptionElement: HTMLElement` и `buttonElement: HTMLButtonElement` хранят описание и кнопку.
 Сеттеры `description: string`, `buttonText: string` и `buttonDisabled: boolean` выводят описание, текст кнопки и её состояние.
 
@@ -282,19 +288,19 @@ interface IOrderResult {
 
 ### Класс `BasketView`
 
-Показывает корзину. `constructor(container: HTMLElement, onCheckout: () => void)` связывает кнопку с первым шагом оформления.
+Показывает корзину. `constructor(container: HTMLElement, onCheckout: () => void)` отключает кнопку оформления при создании и связывает её с первым шагом оформления.
 Поля `listElement: HTMLUListElement`, `emptyElement: HTMLElement`, `priceElement: HTMLElement` и `checkoutButton: HTMLButtonElement` хранят список, текст пустой корзины, сумму и кнопку.
 Сеттеры `items: HTMLElement[]`, `total: number` и `checkoutDisabled: boolean` обновляют список или текст, сумму и состояние кнопки.
 
 ### Класс `Modal`
 
-Общее модальное окно. `constructor(container: HTMLElement, onClose: () => void)` связывает крестик и фон с закрытием.
+Общее модальное окно. `constructor(container: HTMLElement)` вызывает `close()` при клике на крестик или фон.
 Поля `closeButton: HTMLButtonElement` и `contentElement: HTMLElement` хранят кнопку и область содержимого.
 Сеттер `content: HTMLElement` заменяет содержимое. `open(content: HTMLElement): void` показывает его, `close(): void` закрывает окно и очищает содержимое.
 
 ### Класс `Form<T extends IFormView>`
 
-Общий класс форм. `protected constructor(container: HTMLFormElement, events: IEvents, submitEvent: string)` отправляет событие при подтверждении формы.
+Общий класс форм. `protected constructor(container: HTMLFormElement, events: IEvents, submitEvent: string)` отправляет событие при подтверждении формы, если кнопка отправки активна.
 Поля `submitButton: HTMLButtonElement`, `errorMessage: HTMLElement` и `events: IEvents` хранят кнопку, элемент сообщения и брокер.
 
 - `protected bindInput(input: HTMLInputElement, field: Exclude<keyof TBuyerData, 'payment'>): void` — подписывает поле на ввод.
@@ -324,6 +330,8 @@ interface IOrderResult {
 
 В `src/main.ts` презентер обрабатывает события, обновляет модели и передаёт данные в представления. При запуске он запрашивает каталог через `ShopApi`. После подтверждения заказа сервером очищает корзину и данные покупателя и показывает подтверждение.
 
+Модельные события обновляют содержимое корзины и формы. При открытии этих окон презентер передаёт в `Modal` готовую разметку из `render()`.
+
 ## События приложения
 
 | Событие | Источник | Действие презентера |
@@ -338,7 +346,8 @@ interface IOrderResult {
 | `basket:open` | `Header` | Открывает корзину. |
 | `checkout:open` | `BasketView` | Открывает первый шаг оформления. |
 | `checkout:change` | `OrderForm`, `ContactsForm` | Обновляет покупателя данными `Partial<TBuyerData>`. |
-| `order:submit` | `OrderForm` | Открывает форму контактов после проверки оплаты и адреса. |
+| `order:submit` | `OrderForm` | Открывает форму контактов. |
 | `contacts:submit` | `ContactsForm` | Отправляет заказ через `ShopApi`. |
 | `order:changed` | `OrderRequest` | Блокирует повторную отправку во время запроса и восстанавливает кнопки при сбое. |
-| `modal:close` | `Modal`, `OrderSuccess` | Закрывает окно. |
+| `order:completed` | `OrderRequest` | Очищает корзину и данные покупателя, показывает сумму из `IOrderResult`. |
+| `modal:close` | `OrderSuccess` | Закрывает окно подтверждения. |

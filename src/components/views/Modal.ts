@@ -8,13 +8,13 @@ export class Modal extends Component<IModalView> {
     private readonly closeButton: HTMLButtonElement;
     private readonly contentElement: HTMLElement;
 
-    constructor(container: HTMLElement, onClose: () => void) {
+    constructor(container: HTMLElement) {
         super(container);
         this.closeButton = ensureElement<HTMLButtonElement>('.modal__close', container);
         this.contentElement = ensureElement('.modal__content', container);
-        this.closeButton.addEventListener('click', onClose);
+        this.closeButton.addEventListener('click', () => this.close());
         container.addEventListener('click', (event) => {
-            if (event.target === container) onClose();
+            if (event.target === container) this.close();
         });
     }
 

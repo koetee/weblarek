@@ -15,6 +15,7 @@ export class BasketView extends Component<TBasketView> {
         this.emptyElement = ensureElement('.basket__empty', container);
         this.priceElement = ensureElement('.basket__price', container);
         this.checkoutButton = ensureElement<HTMLButtonElement>('.basket__button', container);
+        this.checkoutButton.disabled = true;
         this.checkoutButton.addEventListener('click', onCheckout);
     }
 

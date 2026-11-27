@@ -1,4 +1,4 @@
-import type { TOrderRequestState } from '../../types';
+import type { IOrderResult, TOrderRequestState } from '../../types';
 import type { IEvents } from '../base/Events';
 
 export class OrderRequest {
@@ -13,5 +13,10 @@ export class OrderRequest {
     setState(state: TOrderRequestState): void {
         this.state = state;
         this.events.emit('order:changed');
+    }
+
+    complete(result: IOrderResult): void {
+        this.state = 'idle';
+        this.events.emit('order:completed', result);
     }
 }

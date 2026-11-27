@@ -7,15 +7,17 @@ import { Buyer } from './components/models/Buyer';
 import { OrderRequest } from './components/models/OrderRequest';
 import { Products } from './components/models/Products';
 import { ShopApi } from './components/ShopApi';
+import { BasketCard } from './components/views/BasketCard';
 import { BasketView } from './components/views/BasketView';
-import { BasketCard, CatalogCard, PreviewCard } from './components/views/Card';
 import { Catalog } from './components/views/Catalog';
+import { CatalogCard } from './components/views/CatalogCard';
 import { ContactsForm } from './components/views/ContactsForm';
 import { Header } from './components/views/Header';
 import { Modal } from './components/views/Modal';
 import { OrderForm } from './components/views/OrderForm';
 import { OrderSuccess } from './components/views/OrderSuccess';
-import type { IOrder, IProduct, TBuyerData } from './types';
+import { PreviewCard } from './components/views/PreviewCard';
+import type { IOrder, IOrderResult, IProduct, TBuyerData } from './types';
 import { API_URL } from './utils/constants';
 import { cloneTemplate, ensureElement } from './utils/utils';
 
@@ -32,12 +34,12 @@ const header = new Header(ensureElement<HTMLElement>('.header'), () => events.em
 const catalog = new Catalog(ensureElement<HTMLElement>('.gallery'));
 const preview = new PreviewCard(cloneTemplate('#card-preview'), () => events.emit('product:toggle'));
 const basketView = new BasketView(cloneTemplate('#basket'), () => events.emit('checkout:open'));
-const modal = new Modal(ensureElement<HTMLElement>('#modal-container'), () => events.emit('modal:close'));
+const modal = new Modal(ensureElement<HTMLElement>('#modal-container'));
 const orderForm = new OrderForm(cloneTemplate<HTMLFormElement>('#order'), events);
 const contactsForm = new ContactsForm(cloneTemplate<HTMLFormElement>('#contacts'), events);
 const orderSuccess = new OrderSuccess(cloneTemplate('#success'), () => events.emit('modal:close'));
 
-function renderBasket(): HTMLElement {
+function renderBasket(): void {
     const orderPending = orderRequest.getState() === 'pending';
     const items = basket.getItems().map(({ id, title, price }, index) => {
         const card = new BasketCard(cloneTemplate(basketCardTemplate), () => {
@@ -46,7 +48,7 @@ function renderBasket(): HTMLElement {
         return card.render({ title, price, index: index + 1, buttonDisabled: orderPending });
     });
 
-    return basketView.render({
+    basketView.render({
         items,
         total: basket.getTotal(),
         checkoutDisabled: items.length === 0 || orderPending,
@@ -124,39 +126,26 @@ events.on('basket:changed', () => {
     renderBasket();
 });
 
-events.on('basket:open', () => modal.open(renderBasket()));
-
-events.on('checkout:open', () => {
-    if (basket.getCount() === 0 || orderRequest.getState() === 'pending') return;
-
-    renderCheckout();
-    modal.open(orderForm.render());
-});
+events.on('basket:open', () => modal.open(basketView.render()));
+events.on('checkout:open', () => modal.open(orderForm.render()));
 
 events.on<Partial<TBuyerData>>('checkout:change', (fields) => buyer.setData(fields));
 events.on('buyer:changed', () => renderCheckout());
 
-events.on('order:submit', () => {
-    const { payment, address } = buyer.validate();
-    if (payment || address) return;
-
-    modal.open(contactsForm.render());
-});
+events.on('order:submit', () => modal.open(contactsForm.render()));
 
 events.on('contacts:submit', async () => {
     const { payment, address, email, phone } = buyer.getData();
+    if (payment === null) return;
+
     const items = basket.getItems().map(({ id }) => id);
-    if (orderRequest.getState() === 'pending' || items.length === 0 || !payment || Object.keys(buyer.validate()).length > 0) return;
 
     const order: IOrder = { payment, address, email, phone, items, total: basket.getTotal() };
     orderRequest.setState('pending');
 
     try {
-        const { total } = await shopApi.createOrder(order);
-        orderRequest.setState('idle');
-        basket.clear();
-        buyer.clear();
-        modal.open(orderSuccess.render({ total }));
+        const result = await shopApi.createOrder(order);
+        orderRequest.complete(result);
     } catch {
         orderRequest.setState('failed');
     }
@@ -165,7 +154,9 @@ events.on('contacts:submit', async () => {
 events.on('order:changed', () => {
     const state = orderRequest.getState();
     if (state === 'pending') {
-        renderCheckout();
+        renderBasket();
+        contactsForm.valid = false;
+        contactsForm.errors = '';
     } else if (state === 'failed') {
         renderBasket();
         preview.buttonDisabled = products.getSelected()?.price === null;
@@ -173,7 +164,15 @@ events.on('order:changed', () => {
     }
 });
 
+events.on<IOrderResult>('order:completed', ({ total }) => {
+    basket.clear();
+    buyer.clear();
+    modal.open(orderSuccess.render({ total }));
+});
+
 events.on('modal:close', () => modal.close());
+
+buyer.clear();
 
 shopApi.getProducts()
     .then(({ items }) => products.setItems(items))
